@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "RotaPilot"
+description = "Aplicativo responsivo para entregadores autônomos cadastrarem encomendas, planejar sequências de rota, acompanhar entregas e controlar receitas e despesas."
+version = "1.0.0"
+id = "artifacts/rotapilot"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23603
+
+[services.development]
+run = "pnpm --filter @workspace/rotapilot run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rotapilot", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/rotapilot/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23603"
+BASE_PATH = "/"

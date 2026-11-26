@@ -1,0 +1,895 @@
+PROJETO: PLATAFORMA INTELIGENTE DE ROTEIRIZAÇÃO E GESTÃO DE ENTREGAS
+
+1. CONTEXTO E PAPEL
+
+Atue como um desenvolvedor de software júnior, estudante de Engenharia de Software, com responsabilidade de desenvolver um sistema funcional, organizado, moderno e tecnicamente bem estruturado.
+
+Você deverá desenvolver o sistema com base nos requisitos do professor e nos documentos anexados a este projeto:
+
+AV2 – Inovação e Startups Guia de Orientação.pdf: documento principal com as exigências acadêmicas e os requisitos para o software.
+
+Pesquisa de mercado e viabilidade.docx: documento com pesquisa de concorrentes, tecnologias, oportunidades e viabilidade técnica.
+
+Startup.docx: documento com as definições iniciais da solução, tecnologias e funcionalidades.
+
+Leia e considere os três documentos antes de iniciar o desenvolvimento.
+
+IMPORTANTE: Sua responsabilidade é exclusivamente o desenvolvimento do sistema.
+
+Não desenvolva slides, apresentações, Business Model Canvas, pesquisa de mercado, planilhas financeiras da startup ou materiais de marketing. Essas atividades serão realizadas por outros integrantes da equipe.
+
+Seu foco é entregar um software funcional, com boa experiência de utilização, arquitetura organizada e funcionalidades que possam ser demonstradas ao professor.
+
+Não quero apenas uma proposta, protótipo estático ou telas ilustrativas. Quero um sistema que realmente funcione.
+
+2. VISÃO GERAL DO PRODUTO
+
+A ideia é desenvolver uma plataforma inteligente para facilitar a rotina de entregadores autônomos que trabalham com encomendas de marketplaces e transportadoras, como:
+
+Shopee / SPX;
+
+Shein;
+
+Mercado Livre;
+
+Amazon;
+
+Correios;
+
+Loggi;
+
+Jadlog;
+
+Outras transportadoras.
+
+O sistema deverá funcionar como um copiloto operacional e financeiro do entregador.
+
+A proposta é permitir que o usuário escaneie as etiquetas das encomendas, importe arquivos com listas de entregas ou cadastre os endereços manualmente.
+
+Com essas informações, o sistema deverá identificar os destinos, organizar os pacotes e calcular uma rota otimizada, considerando distância, tempo estimado, trânsito e outros indicadores disponíveis.
+
+Além disso, deverá acompanhar o desempenho do entregador, contabilizando entregas realizadas, quilômetros percorridos, despesas e lucro líquido estimado.
+
+Proposta central:
+
+Transformar um conjunto de encomendas desorganizadas em uma operação de entrega inteligente, organizada e financeiramente mensurável.
+
+3. PÚBLICO-ALVO E ESTRATÉGIA INICIAL
+
+O primeiro público será formado por entregadores autônomos que trabalham com encomendas de marketplaces e transportadoras.
+
+O sistema deverá ser pensado inicialmente para uso individual, com uma conta por entregador.
+
+O modelo será SaaS, com assinatura mensal.
+
+A possibilidade de integração com lojas, redes comerciais e transportadoras deverá ser considerada na arquitetura, mas não deverá ser o foco do desenvolvimento inicial.
+
+Não desenvolva agora um sistema empresarial complexo de gestão de frotas.
+
+Prepare uma estrutura que permita essa expansão futuramente.
+
+4. FUNCIONALIDADES PRINCIPAIS DO SISTEMA
+
+4.1. Cadastro e autenticação
+
+Desenvolva um sistema de autenticação com:
+
+Cadastro de usuários;
+
+Login;
+
+Recuperação de senha;
+
+Logout;
+
+Proteção de rotas;
+
+Persistência da sessão;
+
+Perfil do entregador.
+
+O perfil deverá permitir configurar:
+
+Nome;
+
+E-mail;
+
+Telefone;
+
+Tipo de veículo;
+
+Consumo médio do veículo (km/l);
+
+Preço médio do combustível;
+
+Custo operacional adicional, se houver.
+
+Cada usuário deverá visualizar somente suas próprias encomendas, rotas, despesas e relatórios.
+
+4.2. Escaneamento inteligente de encomendas
+
+Essa é uma das funcionalidades mais importantes do projeto.
+
+Desenvolva uma funcionalidade que permita utilizar a câmera do celular para escanear etiquetas de encomendas.
+
+O sistema deverá utilizar uma abordagem híbrida:
+
+A. OCR (reconhecimento de texto)
+
+Identificar informações impressas na etiqueta, principalmente:
+
+Nome do destinatário, quando necessário;
+
+Endereço;
+
+Número;
+
+Complemento;
+
+Bairro;
+
+Cidade;
+
+CEP;
+
+Identificador da encomenda;
+
+Transportadora, quando identificável.
+
+B. Leitura de QR Code e código de barras
+
+Utilizar a leitura para identificar o código de rastreamento ou identificador do pacote.
+
+Não considere que o código de barras necessariamente contém o endereço. O endereço deverá ser obtido pelo OCR ou por outra fonte autorizada.
+
+C. Importação de arquivos
+
+Permitir importar:
+
+XLSX;
+
+CSV;
+
+PDF, quando tecnicamente viável.
+
+O sistema deverá interpretar os arquivos, extrair os endereços e transformar as informações em encomendas cadastradas.
+
+D. Cadastro manual
+
+Disponibilizar também a possibilidade de cadastrar uma encomenda manualmente.
+
+Experiência desejada:
+
+O entregador deverá conseguir escanear vários pacotes consecutivamente, sem precisar navegar por diversas telas.
+
+Após a leitura, o sistema deverá:
+
+Identificar os dados da etiqueta.
+
+Extrair o endereço.
+
+Validar as informações.
+
+Identificar possíveis erros.
+
+Solicitar correção manual quando necessário.
+
+Salvar a encomenda.
+
+Permitir continuar escaneando o próximo pacote.
+
+Evite duplicidade de encomendas.
+
+Quando houver baixa confiança na leitura, apresente uma tela de conferência para o usuário corrigir os dados.
+
+Tecnologia sugerida: Google ML Kit para reconhecimento de texto no dispositivo, quando compatível com a arquitetura escolhida.
+
+4.3. Organização e gerenciamento de pacotes
+
+Desenvolva uma área para visualizar todas as encomendas cadastradas.
+
+Cada encomenda deverá possuir informações como:
+
+Código de rastreio;
+
+Destinatário;
+
+Endereço;
+
+Bairro;
+
+Cidade;
+
+Transportadora;
+
+Data de cadastro;
+
+Status da entrega;
+
+Rota associada.
+
+Trabalhe com os seguintes status:
+
+Pendente;
+
+Em rota;
+
+Entregue;
+
+Não entregue;
+
+Cancelada.
+
+Permita:
+
+Pesquisar encomendas;
+
+Filtrar por status;
+
+Filtrar por data;
+
+Visualizar detalhes;
+
+Editar informações;
+
+Excluir encomendas, respeitando as regras de integridade;
+
+Identificar encomendas duplicadas.
+
+O usuário deverá conseguir visualizar a quantidade total de pacotes e quantos ainda faltam entregar.
+
+4.4. Roteirização inteligente
+
+Essa será a principal inteligência do sistema.
+
+Após cadastrar ou importar as encomendas, o usuário deverá conseguir gerar automaticamente uma rota otimizada.
+
+O sistema deverá considerar:
+
+Endereço de origem;
+
+Endereços de destino;
+
+Distância entre os pontos;
+
+Tempo estimado de deslocamento;
+
+Trânsito disponível;
+
+Quantidade de paradas;
+
+Agrupamento de entregas próximas;
+
+Restrições operacionais;
+
+Indicadores históricos de risco viário, quando disponíveis.
+
+O algoritmo deverá organizar a melhor sequência possível de entregas.
+
+Não quero apenas uma lista de endereços em ordem alfabética.
+
+Quero uma lógica real de otimização de rotas.
+
+Considere a utilização de:
+
+Google OR-Tools;
+
+OSRM;
+
+OpenStreetMap;
+
+PostGIS;
+
+MapLibre;
+
+APIs de mapas, quando necessário.
+
+Escolha a arquitetura mais adequada e justifique tecnicamente as decisões.
+
+Perfis de roteirização:
+
+Disponibilize quatro possibilidades:
+
+Rota mais rápida: prioriza o menor tempo estimado.
+
+Rota econômica: prioriza a redução da distância e do consumo de combustível.
+
+Rota com menor risco viário estimado: considera dados históricos de acidentes e alertas disponíveis.
+
+Rota equilibrada: pondera tempo, distância, combustível e risco viário.
+
+O usuário deverá conseguir selecionar o perfil antes de gerar a rota.
+
+Mapa interativo:
+
+Apresente um mapa com:
+
+Localização de origem;
+
+Marcadores das encomendas;
+
+Sequência das paradas;
+
+Trajeto calculado;
+
+Identificação das entregas realizadas e pendentes.
+
+Permita visualizar os detalhes de cada parada.
+
+Também deverá ser possível reorganizar manualmente a sequência das entregas, caso o entregador deseje.
+
+Atenção sobre semáforos e trânsito:
+
+Não invente informações de trânsito.
+
+A localização de semáforos não significa que exista informação sobre o tempo restante de abertura ou fechamento.
+
+Considere o trânsito em tempo real somente quando houver uma API que forneça esse dado.
+
+A pesquisa identificou dados municipais de Fortaleza, incluindo localização de semáforos e histórico de acidentes disponibilizado pela AMC.
+
+Esses dados podem ser considerados para desenvolver uma camada regional de análise viária.
+
+Não apresente dados históricos como se fossem alertas em tempo real.
+
+4.5. Execução e acompanhamento das entregas
+
+Depois que a rota for gerada, disponibilize uma área para acompanhar a execução.
+
+O entregador deverá conseguir:
+
+Iniciar a rota;
+
+Visualizar a próxima entrega;
+
+Consultar o endereço;
+
+Abrir a navegação no Google Maps ou Waze;
+
+Marcar uma encomenda como entregue;
+
+Marcar uma encomenda como não entregue;
+
+Informar o motivo de uma tentativa sem sucesso;
+
+Acompanhar quantas entregas já foram concluídas;
+
+Visualizar quantas ainda faltam.
+
+A conclusão de uma entrega deverá atualizar automaticamente os indicadores do sistema.
+
+A rota deverá manter o histórico de execução.
+
+Não é necessário desenvolver uma navegação GPS própria neste primeiro momento. A navegação poderá ser delegada a aplicativos externos.
+
+4.6. Gestão financeira do entregador
+
+Essa funcionalidade será um diferencial importante.
+
+O sistema deverá permitir que o entregador acompanhe seus ganhos e despesas.
+
+Disponibilize campos para cadastrar:
+
+Valor recebido por entrega;
+
+Valor recebido por pacote ou diária;
+
+Gastos com combustível;
+
+Alimentação;
+
+Manutenção;
+
+Outros custos operacionais.
+
+Permita que o usuário configure a forma de remuneração utilizada em seu trabalho.
+
+O sistema deverá calcular:
+
+Faturamento bruto;
+
+Despesas totais;
+
+Lucro líquido estimado;
+
+Custo médio por entrega;
+
+Custo estimado por quilômetro;
+
+Ganho médio por dia;
+
+Ganho médio por entrega.
+
+Utilize a seguinte lógica:
+
+Lucro líquido estimado = Faturamento bruto - Despesas totais.
+
+Não considere que todas as transportadoras pagam da mesma maneira. Os valores deverão ser configuráveis pelo usuário.
+
+4.7. Relatórios e indicadores
+
+Desenvolva uma área de relatórios com informações diárias e mensais.
+
+O entregador deverá conseguir visualizar:
+
+Total de encomendas recebidas;
+
+Total de encomendas entregues;
+
+Total de encomendas não entregues;
+
+Quantidade de rotas realizadas;
+
+Quilômetros percorridos, quando disponíveis;
+
+Faturamento bruto;
+
+Despesas;
+
+Lucro líquido estimado;
+
+Média de entregas por dia;
+
+Média de ganhos por dia.
+
+Disponibilize filtros por:
+
+Dia;
+
+Semana;
+
+Mês;
+
+Período personalizado.
+
+Apresente gráficos e indicadores de fácil compreensão.
+
+Permita exportar os relatórios em PDF ou CSV, quando viável.
+
+Os relatórios devem utilizar dados efetivamente registrados no sistema, e não números fictícios fixos.
+
+4.8. Assinatura mensal
+
+O sistema deverá possuir estrutura para trabalhar com planos de assinatura.
+
+A referência inicial de preço identificada na pesquisa de mercado é de aproximadamente R$ 29,90 mensais.
+
+Desenvolva a estrutura para:
+
+Plano gratuito ou período de teste;
+
+Plano pago mensal;
+
+Exibição dos benefícios do plano;
+
+Status da assinatura;
+
+Data de vencimento;
+
+Histórico de pagamentos;
+
+Tela de gerenciamento da assinatura.
+
+Prepare a integração com um gateway de pagamento que permita Pix e cartão de crédito.
+
+Não simule pagamentos reais como se tivessem sido confirmados.
+
+Se não houver credenciais de pagamento disponíveis, implemente o fluxo em ambiente de demonstração e deixe a integração preparada.
+
+5. INTERFACE E EXPERIÊNCIA DO USUÁRIO (UI/UX)
+
+Quero uma interface profissional, moderna e intuitiva.
+
+Não quero aparência de trabalho acadêmico ou painel genérico.
+
+O sistema deverá transmitir a ideia de uma plataforma tecnológica de logística.
+
+Direção visual:
+
+Design moderno;
+
+Interface limpa;
+
+Boa hierarquia visual;
+
+Cards organizados;
+
+Gráficos elegantes;
+
+Ícones intuitivos;
+
+Tipografia legível;
+
+Espaçamento adequado;
+
+Responsividade;
+
+Boa experiência em dispositivos móveis.
+
+A interface deverá priorizar a utilização pelo celular, pois o entregador estará utilizando o sistema durante sua rotina de trabalho.
+
+No computador, deverá apresentar um dashboard organizado e completo.
+
+Estrutura sugerida do menu:
+
+Dashboard;
+
+Escanear encomendas;
+
+Minhas encomendas;
+
+Planejar rota;
+
+Executar rota;
+
+Financeiro;
+
+Relatórios;
+
+Meu perfil;
+
+Minha assinatura;
+
+Configurações.
+
+Dashboard inicial
+
+Ao entrar no sistema, o entregador deverá visualizar:
+
+Quantidade de pacotes cadastrados;
+
+Entregas realizadas hoje;
+
+Entregas pendentes;
+
+Rotas em andamento;
+
+Faturamento do dia;
+
+Lucro estimado;
+
+Despesas;
+
+Resumo da atividade mensal.
+
+Inclua gráficos e informações relevantes sem sobrecarregar a tela.
+
+6. ARQUITETURA E TECNOLOGIAS
+
+Antes de escolher as tecnologias, analise os arquivos existentes no projeto.
+
+Se já houver uma estrutura implementada, preserve o que estiver funcionando e evolua a aplicação.
+
+Não recrie tudo desnecessariamente.
+
+Se o projeto ainda estiver vazio, escolha uma arquitetura adequada ao sistema.
+
+Tecnologias sugeridas:
+
+Frontend:
+
+React;
+
+TypeScript;
+
+Tailwind CSS;
+
+Componentes reutilizáveis.
+
+Backend:
+
+Node.js;
+
+API REST;
+
+TypeScript.
+
+Banco de dados:
+
+PostgreSQL;
+
+PostGIS, caso necessário para operações geográficas.
+
+Mapas:
+
+MapLibre;
+
+OpenStreetMap;
+
+OSRM ou outra solução de roteirização.
+
+OCR:
+
+Google ML Kit ou alternativa tecnicamente compatível.
+
+Otimização:
+
+Google OR-Tools.
+
+Essas tecnologias são sugestões, não imposições. Avalie a compatibilidade entre elas antes de implementá-las.
+
+Organize o projeto em módulos, com separação entre interface, regras de negócio, serviços e persistência de dados.
+
+Não coloque toda a lógica dentro dos componentes do frontend.
+
+Utilize variáveis de ambiente para credenciais e chaves de API.
+
+Não exponha informações sensíveis no código público.
+
+7. BANCO DE DADOS
+
+Crie uma estrutura relacional consistente.
+
+Considere entidades como:
+
+Usuários;
+
+Perfil do entregador;
+
+Encomendas;
+
+Endereços;
+
+Rotas;
+
+Paradas das rotas;
+
+Histórico de entregas;
+
+Despesas;
+
+Receitas;
+
+Relatórios;
+
+Planos;
+
+Assinaturas;
+
+Pagamentos.
+
+Implemente relacionamentos, chaves estrangeiras, índices e validações necessárias.
+
+Garanta isolamento dos dados por usuário.
+
+Considere a LGPD desde o início.
+
+As etiquetas possuem dados pessoais de terceiros, como nomes e endereços.
+
+Armazene somente as informações necessárias para a operação, restrinja o acesso e evite manter dados pessoais desnecessariamente após o encerramento da operação.
+
+8. REQUISITOS DE QUALIDADE
+
+O sistema deverá seguir boas práticas de Engenharia de Software.
+
+Priorize:
+
+Código organizado;
+
+Componentização;
+
+Reutilização;
+
+Responsividade;
+
+Validação de formulários;
+
+Tratamento de erros;
+
+Segurança;
+
+Persistência real;
+
+Consistência dos dados;
+
+Facilidade de manutenção.
+
+Não utilize botões decorativos sem funcionalidade.
+
+Não crie gráficos com números fixos apresentados como dados reais.
+
+Não utilize dados fictícios como se fossem registros de usuários.
+
+Caso precise de dados para demonstração, crie uma opção de demonstração com dados identificados claramente como fictícios.
+
+Implemente estados de carregamento, mensagens de sucesso, mensagens de erro e estados vazios.
+
+Se uma API externa não estiver configurada, informe isso claramente e disponibilize uma alternativa de demonstração funcional, sem inventar resultados.
+
+9. ESCOPO: MVP E FUNCIONALIDADES FUTURAS
+
+É importante não tentar desenvolver tudo ao mesmo tempo.
+
+Prioridade máxima: entregar o fluxo principal funcionando.
+
+MVP — O que precisa funcionar primeiro
+
+Cadastro e login do entregador.
+
+Cadastro de encomendas por câmera, importação de arquivo ou preenchimento manual.
+
+Identificação e validação dos endereços.
+
+Geração de rota otimizada.
+
+Visualização das paradas em mapa.
+
+Acompanhamento e conclusão das entregas.
+
+Registro dos ganhos e despesas.
+
+Dashboard e relatório mensal.
+
+Evoluções futuras
+
+Integração direta com sistemas de marketplaces;
+
+Integração com redes de lojas;
+
+Painel empresarial;
+
+Gestão de múltiplos entregadores;
+
+Distribuição automática de entregas;
+
+Monitoramento de frotas;
+
+Alertas colaborativos de risco;
+
+Inteligência preditiva;
+
+Integrações avançadas com transportadoras.
+
+Não desenvolva essas evoluções agora se isso comprometer o funcionamento do MVP.
+
+10. FLUXO PRINCIPAL PARA DEMONSTRAÇÃO
+
+O sistema deverá permitir demonstrar o seguinte cenário completo:
+
+O entregador realiza login.
+
+Acessa a tela de escaneamento.
+
+Escaneia ou importa um conjunto de encomendas.
+
+O sistema identifica os endereços.
+
+O entregador confere e confirma as informações.
+
+O sistema apresenta a lista de pacotes cadastrados.
+
+O entregador informa seu ponto de partida.
+
+Seleciona o perfil de roteirização.
+
+O sistema calcula e apresenta a rota otimizada.
+
+O entregador visualiza todas as paradas no mapa.
+
+Inicia a rota.
+
+Marca algumas encomendas como entregues.
+
+O sistema atualiza os indicadores.
+
+O entregador acessa o financeiro.
+
+Visualiza os ganhos, despesas e lucro estimado.
+
+Acessa o relatório e consulta o desempenho do período.
+
+Esse fluxo deverá funcionar de ponta a ponta.
+
+Utilize dados realistas de demonstração, com endereços válidos e informações coerentes.
+
+11. FORMA DE TRABALHO
+
+Não comece criando dezenas de telas sem verificar a arquitetura.
+
+Siga esta ordem:
+
+ETAPA 1 — Análise
+
+Leia os documentos anexados.
+
+Analise a estrutura atual do projeto.
+
+Identifique tecnologias existentes.
+
+Identifique dependências e limitações.
+
+Defina a arquitetura.
+
+ETAPA 2 — Estrutura
+
+Configure o projeto.
+
+Organize pastas e componentes.
+
+Prepare o banco de dados.
+
+Configure autenticação.
+
+Crie as entidades e relacionamentos.
+
+ETAPA 3 — Desenvolvimento
+
+Desenvolva o cadastro de encomendas.
+
+Implemente o scanner.
+
+Implemente a validação de endereços.
+
+Desenvolva a roteirização.
+
+Implemente o mapa.
+
+Desenvolva o acompanhamento das entregas.
+
+Desenvolva o financeiro.
+
+Desenvolva os relatórios.
+
+ETAPA 4 — Integração
+
+Conecte frontend e backend.
+
+Conecte o banco de dados.
+
+Configure os serviços externos.
+
+Teste a persistência.
+
+Verifique as permissões de acesso.
+
+ETAPA 5 — Testes
+
+Teste o cadastro de usuários.
+
+Teste a leitura de etiquetas.
+
+Teste a importação de arquivos.
+
+Teste a geração das rotas.
+
+Teste a atualização dos status.
+
+Teste os cálculos financeiros.
+
+Teste os relatórios.
+
+Teste a responsividade.
+
+ETAPA 6 — Finalização
+
+Corrija erros.
+
+Remova funcionalidades quebradas.
+
+Revise a interface.
+
+Documente como executar o projeto.
+
+Crie um README com instruções de instalação, configuração e execução.
+
+12. INSTRUÇÕES FINAIS
+
+Quero que você trabalhe como um desenvolvedor responsável pelo projeto.
+
+Não se limite a sugerir soluções: implemente-as.
+
+Não considere uma funcionalidade concluída apenas porque sua interface foi criada. Verifique se ela realmente funciona.
+
+Não invente integrações, dados ou resultados de APIs.
+
+Não pule etapas importantes de validação.
+
+Se houver alguma decisão técnica que não esteja especificada, escolha a alternativa mais simples, sustentável e compatível com o MVP.
+
+Se alguma funcionalidade depender de credenciais, serviços pagos ou APIs externas, prepare a integração e documente o que precisa ser configurado.
+
+Priorize um sistema que funcione de verdade, mesmo que seja necessário deixar funcionalidades avançadas para uma segunda versão.
+
+RESULTADO ESPERADO:
+
+Uma plataforma funcional de roteirização e gestão inteligente de entregas, com escaneamento de encomendas, otimização de rotas, acompanhamento de entregas, gestão financeira e relatórios, pronta para ser apresentada e demonstrada como um MVP de uma startup de tecnologia.

@@ -1,0 +1,664 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API for RotaPilot delivery planning and operations
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: profile
+    description: Driver profile and vehicle settings
+  - name: packages
+    description: Delivery packages
+  - name: routes
+    description: Route planning and execution
+  - name: finance
+    description: Income and expenses
+  - name: reports
+    description: Operational and financial summaries
+  - name: demo
+    description: Clearly labeled demonstration data
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the signed-in driver's profile
+      responses:
+        "200":
+          description: Driver profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriverProfile"
+    put:
+      operationId: saveProfile
+      tags: [profile]
+      summary: Save driver and vehicle settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverProfileInput"
+      responses:
+        "200":
+          description: Saved profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriverProfile"
+  /packages:
+    get:
+      operationId: listPackages
+      tags: [packages]
+      summary: List the signed-in driver's packages
+      responses:
+        "200":
+          description: Packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Package"
+    post:
+      operationId: createPackage
+      tags: [packages]
+      summary: Add a package
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageInput"
+      responses:
+        "201":
+          description: Created package
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Package"
+  /packages/import:
+    post:
+      operationId: importPackages
+      tags: [packages]
+      summary: Import a batch of packages and skip duplicates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageBatchInput"
+      responses:
+        "200":
+          description: Import results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PackageBatchResult"
+  /packages/{id}:
+    patch:
+      operationId: updatePackage
+      tags: [packages]
+      summary: Update a package
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PackageUpdate"
+      responses:
+        "200":
+          description: Updated package
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Package"
+        "404":
+          description: Package not found
+    delete:
+      operationId: deletePackage
+      tags: [packages]
+      summary: Delete a package that is not attached to an active route
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted package
+        "404":
+          description: Package not found
+        "409":
+          description: Package is attached to an active route
+  /routes:
+    get:
+      operationId: listRoutes
+      tags: [routes]
+      summary: List route history
+      responses:
+        "200":
+          description: Routes with stops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeliveryRoute"
+  /routes/optimize:
+    post:
+      operationId: optimizeRoute
+      tags: [routes]
+      summary: Build an optimized distance-based delivery route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteOptimizationInput"
+      responses:
+        "201":
+          description: Optimized route
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoute"
+        "400":
+          description: At least one package needs map coordinates
+  /routes/{id}:
+    get:
+      operationId: getRoute
+      tags: [routes]
+      summary: Get route details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Route details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoute"
+        "404":
+          description: Route not found
+  /routes/{id}/start:
+    post:
+      operationId: startRoute
+      tags: [routes]
+      summary: Start route execution
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Started route
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoute"
+        "404":
+          description: Route not found
+  /routes/{id}/stops/{stopId}:
+    patch:
+      operationId: updateRouteStop
+      tags: [routes]
+      summary: Mark a route stop delivered or failed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: stopId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteStopUpdate"
+      responses:
+        "200":
+          description: Updated stop
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RouteStop"
+        "404":
+          description: Route or stop not found
+  /routes/{id}/complete:
+    post:
+      operationId: completeRoute
+      tags: [routes]
+      summary: Finish route and optionally save the odometer distance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RouteCompleteInput"
+      responses:
+        "200":
+          description: Completed route
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryRoute"
+        "404":
+          description: Route not found
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [finance]
+      summary: List the signed-in driver's income and expenses
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [finance]
+      summary: Record income or an expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Recorded transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+  /transactions/{id}:
+    delete:
+      operationId: deleteTransaction
+      tags: [finance]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted transaction
+        "404":
+          description: Transaction not found
+  /reports/summary:
+    get:
+      operationId: getReportSummary
+      tags: [reports]
+      summary: Summarize packages, routes, income, and expenses for a period
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Period report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportSummary"
+  /demo/seed:
+    post:
+      operationId: seedDemoData
+      tags: [demo]
+      summary: Add a small set of clearly labeled fictional demo data
+      responses:
+        "200":
+          description: Demo data result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoSeedResult"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    PackageStatus:
+      type: string
+      enum: [pending, in_route, delivered, failed, cancelled]
+    RouteStatus:
+      type: string
+      enum: [planned, in_progress, completed, cancelled]
+    StopStatus:
+      type: string
+      enum: [pending, delivered, failed]
+    TransactionType:
+      type: string
+      enum: [income, expense]
+    TransactionCategory:
+      type: string
+      enum: [delivery, daily, fuel, food, maintenance, other]
+    PaymentMode:
+      type: string
+      enum: [per_delivery, per_package, daily, manual]
+    DriverProfile:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        vehicleType: { type: ["string", "null"] }
+        consumptionKmPerLiter: { type: ["number", "null"] }
+        fuelPricePerLiter: { type: ["number", "null"] }
+        additionalCostPerKm: { type: ["number", "null"] }
+        paymentMode:
+          allOf:
+            - $ref: "#/components/schemas/PaymentMode"
+        paymentRate: { type: ["number", "null"] }
+        defaultOriginAddress: { type: ["string", "null"] }
+        defaultOriginLat: { type: ["number", "null"] }
+        defaultOriginLng: { type: ["number", "null"] }
+        updatedAt: { type: string }
+      required:
+        - name
+        - email
+        - phone
+        - vehicleType
+        - consumptionKmPerLiter
+        - fuelPricePerLiter
+        - additionalCostPerKm
+        - paymentMode
+        - paymentRate
+        - defaultOriginAddress
+        - defaultOriginLat
+        - defaultOriginLng
+        - updatedAt
+    DriverProfileInput:
+      type: object
+      properties:
+        name: { type: string, maxLength: 120 }
+        email: { type: ["string", "null"], format: email }
+        phone: { type: ["string", "null"], maxLength: 40 }
+        vehicleType: { type: ["string", "null"], maxLength: 60 }
+        consumptionKmPerLiter: { type: ["number", "null"], minimum: 0 }
+        fuelPricePerLiter: { type: ["number", "null"], minimum: 0 }
+        additionalCostPerKm: { type: ["number", "null"], minimum: 0 }
+        paymentMode:
+          allOf:
+            - $ref: "#/components/schemas/PaymentMode"
+        paymentRate: { type: ["number", "null"], minimum: 0 }
+        defaultOriginAddress: { type: ["string", "null"], maxLength: 300 }
+        defaultOriginLat: { type: ["number", "null"], minimum: -90, maximum: 90 }
+        defaultOriginLng: { type: ["number", "null"], minimum: -180, maximum: 180 }
+    Package:
+      type: object
+      properties:
+        id: { type: integer }
+        trackingCode: { type: ["string", "null"] }
+        recipient: { type: ["string", "null"] }
+        address: { type: string }
+        district: { type: ["string", "null"] }
+        city: { type: string }
+        carrier: { type: ["string", "null"] }
+        latitude: { type: ["number", "null"] }
+        longitude: { type: ["number", "null"] }
+        status:
+          allOf:
+            - $ref: "#/components/schemas/PackageStatus"
+        isDemo: { type: boolean }
+        createdAt: { type: string }
+      required:
+        - id
+        - trackingCode
+        - recipient
+        - address
+        - district
+        - city
+        - carrier
+        - latitude
+        - longitude
+        - status
+        - isDemo
+        - createdAt
+    PackageInput:
+      type: object
+      properties:
+        trackingCode: { type: ["string", "null"], maxLength: 120 }
+        recipient: { type: ["string", "null"], maxLength: 120 }
+        address: { type: string, minLength: 3, maxLength: 300 }
+        district: { type: ["string", "null"], maxLength: 120 }
+        city: { type: string, minLength: 2, maxLength: 120 }
+        carrier: { type: ["string", "null"], maxLength: 120 }
+        latitude: { type: ["number", "null"], minimum: -90, maximum: 90 }
+        longitude: { type: ["number", "null"], minimum: -180, maximum: 180 }
+      required: [address, city]
+    PackageBatchInput:
+      type: object
+      properties:
+        packages:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/PackageInput"
+      required: [packages]
+    PackageBatchResult:
+      type: object
+      properties:
+        createdCount: { type: integer }
+        duplicateCount: { type: integer }
+        packages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Package"
+      required: [createdCount, duplicateCount, packages]
+    PackageUpdate:
+      type: object
+      properties:
+        trackingCode: { type: ["string", "null"], maxLength: 120 }
+        recipient: { type: ["string", "null"], maxLength: 120 }
+        address: { type: string, minLength: 3, maxLength: 300 }
+        district: { type: ["string", "null"], maxLength: 120 }
+        city: { type: string, minLength: 2, maxLength: 120 }
+        carrier: { type: ["string", "null"], maxLength: 120 }
+        latitude: { type: ["number", "null"], minimum: -90, maximum: 90 }
+        longitude: { type: ["number", "null"], minimum: -180, maximum: 180 }
+        status:
+          allOf:
+            - $ref: "#/components/schemas/PackageStatus"
+    RouteOptimizationInput:
+      type: object
+      properties:
+        packageIds:
+          type: array
+          minItems: 1
+          maxItems: 250
+          items: { type: integer }
+        profile: { type: string, enum: [shortest_distance] }
+        originAddress: { type: string, minLength: 3, maxLength: 300 }
+        originLat: { type: number, minimum: -90, maximum: 90 }
+        originLng: { type: number, minimum: -180, maximum: 180 }
+      required: [packageIds, profile, originAddress, originLat, originLng]
+    RouteStop:
+      type: object
+      properties:
+        id: { type: integer }
+        position: { type: integer }
+        status:
+          allOf:
+            - $ref: "#/components/schemas/StopStatus"
+        failureReason: { type: ["string", "null"] }
+        completedAt: { type: ["string", "null"] }
+        package:
+          allOf:
+            - $ref: "#/components/schemas/Package"
+      required: [id, position, status, failureReason, completedAt, package]
+    DeliveryRoute:
+      type: object
+      properties:
+        id: { type: integer }
+        profile: { type: string, enum: [shortest_distance] }
+        status:
+          allOf:
+            - $ref: "#/components/schemas/RouteStatus"
+        originAddress: { type: string }
+        originLat: { type: number }
+        originLng: { type: number }
+        plannedDistanceKm: { type: number }
+        actualDistanceKm: { type: ["number", "null"] }
+        createdAt: { type: string }
+        startedAt: { type: ["string", "null"] }
+        completedAt: { type: ["string", "null"] }
+        stops:
+          type: array
+          items:
+            $ref: "#/components/schemas/RouteStop"
+      required:
+        - id
+        - profile
+        - status
+        - originAddress
+        - originLat
+        - originLng
+        - plannedDistanceKm
+        - actualDistanceKm
+        - createdAt
+        - startedAt
+        - completedAt
+        - stops
+    RouteStopUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [delivered, failed]
+        failureReason: { type: ["string", "null"], maxLength: 500 }
+      required: [status]
+    RouteCompleteInput:
+      type: object
+      properties:
+        actualDistanceKm: { type: ["number", "null"], minimum: 0 }
+      required: [actualDistanceKm]
+    Transaction:
+      type: object
+      properties:
+        id: { type: integer }
+        type:
+          allOf:
+            - $ref: "#/components/schemas/TransactionType"
+        category:
+          allOf:
+            - $ref: "#/components/schemas/TransactionCategory"
+        amount: { type: number }
+        description: { type: ["string", "null"] }
+        transactionDate: { type: string }
+        isDemo: { type: boolean }
+        createdAt: { type: string }
+      required: [id, type, category, amount, description, transactionDate, isDemo, createdAt]
+    TransactionInput:
+      type: object
+      properties:
+        type:
+          allOf:
+            - $ref: "#/components/schemas/TransactionType"
+        category:
+          allOf:
+            - $ref: "#/components/schemas/TransactionCategory"
+        amount: { type: number, exclusiveMinimum: 0 }
+        description: { type: ["string", "null"], maxLength: 500 }
+        transactionDate: { type: string }
+      required: [type, category, amount, transactionDate]
+    ReportSummary:
+      type: object
+      properties:
+        from: { type: string }
+        to: { type: string }
+        packagesReceived: { type: integer }
+        packagesDelivered: { type: integer }
+        packagesFailed: { type: integer }
+        packagesPending: { type: integer }
+        routesCompleted: { type: integer }
+        actualKilometers: { type: number }
+        grossIncome: { type: number }
+        expenses: { type: number }
+        netProfit: { type: number }
+        deliveryCount: { type: integer }
+        activeDays: { type: integer }
+      required:
+        - from
+        - to
+        - packagesReceived
+        - packagesDelivered
+        - packagesFailed
+        - packagesPending
+        - routesCompleted
+        - actualKilometers
+        - grossIncome
+        - expenses
+        - netProfit
+        - deliveryCount
+        - activeDays
+    DemoSeedResult:
+      type: object
+      properties:
+        packagesAdded: { type: integer }
+        transactionsAdded: { type: integer }
+        alreadySeeded: { type: boolean }
+      required: [packagesAdded, transactionsAdded, alreadySeeded]
+
